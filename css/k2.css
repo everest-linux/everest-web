@@ -31,6 +31,19 @@ html {
 	color: #a0b4cc;
 }
 
+/* Links in page text (the sidebar and search list set their own) */
+.main a {
+	color: #7aa8f0;
+}
+
+.main a:visited {
+	color: #a99ef0;
+}
+
+.main a:hover {
+	color: #e8eef8;
+}
+
 .main {
 	margin-left: 200px;
 	padding: 0px 10px;
