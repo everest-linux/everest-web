@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Everest Linux - Home</title>
+	<link type="text/css" rel="stylesheet" href="css/k2.css"/>
+</head>
+<body>
+<!-- Navbar -->
+<div class="sidenav">
+	<img src="img/everest-k2.svg" alt="everest-logo" style="width: 185px; height: 185px;">
+	<a href="index.html">Home</a>
+	<a href="about.html">About</a>
+	<a href="install.html">Install</a>
+	<a href="packages.html">Packages</a>
+	<a href="download.html">Downloads</a>
+	<a href="docs/home.html">Documentation</a>
+	<a href="errata.html">Security</a>
+	<a href="https://git.everestlinux.org">Git ↗</a>
+</div>
+
+<!-- Rest of page -->
+<div class="hero-image">
+	<div class="hero-text">
+		<h1>Install</h1>
+	</div>
+</div>
+<div class="main">
+	<h2>Installation Handbook</h2>
+	<p>This is the official installation handbook for Everest Linux.</p>
+	<warnhead><strong>WARNINGS:</strong></warnhead>
+	<div class="warning">
+		<ul>
+			<li>The use of unnoficial installation guides is <strong>NOT SUPPORTED</strong>. If you are following an unofficial installation guide, be prepared to fix any issues you may encounter.</li>
+			<li>Simply copy and pasting commands from this guide <strong>won't cut it</strong> and you'll probably end up with a broken system. Ensure you have a basic working knowledge of the commands in this guide, and how to tailor them to your system.</li>
+			<li>If you are new to the Linux world, <strong>Everest is probably not for you.</strong> Installation and daily use of Everest both require intermediate knowledge of the command line, and there is very little hand holding overall.</li>
+			<li>Everest is <strong>experimental</strong>. If you encounter any issues, please report them.</li>
+		</ul>
+	</div>
+	<p></p>
+	<notehead><strong>REACHING OUT:</strong></notehead>
+	<div class="note">
+		<p>If you require assistance with installation, you can reach out on IRC (libera.chat, #everestlinux) or Discord.
+		LLMs will probably not be of much help because Everest is such a new distribution.</p>
+	</div>
+	<p></p>
+	<h2>Prerequisites</h2>
+	<p>An Everest Linux installation involves the following steps:</p>
+	<ol>
+		<li>Acquire the installation media</li>
+		<li>Boot the installation environment</li>
+		<li>Partition the disks</li>
+		<li>Bootstrap the <cil>base::</cil> group onto the target</li>
+		<li>Chroot into the target</li>
+		<li>Set up a non-privileged user</li>
+		<li>Install additional programs</li>
+		<li>Exit chroot environment and reboot the system</li>
+	</ol>
+	<p>Commands in this guide should be run according to their prefix:</p>
+	<ul>
+		<li>Run commands prefixed with <code>(user)$</code> as an <strong>unprivileged user.</strong></li>
+		<li>Run commands prefixed with <code>(root)#</code> as the <strong>root user.</strong></li>
+		<li>Run commands prefixed with <code>(chroot)#</code> as the <strong>root user inside of the chroot environment.</strong></li>
+	</ul>
+	<h2>The easy way: <cil>everest-install</cil></h2>
+	<p>The Everest installation media includes an installer for those who do not want to undergo the process of a manual installation.</p>
+	<p>The installer takes care of everything, from disk partitioning to system bootstrapping.</p>
+	<p>To invoke the installer:</p>
+	<p><code>(root)# everest-install</code></p>
+	<p>For a user who wants a working system quickly, <cil>everest-install</cil> is probably the best route. However, performing a manual install provides valuable knowledge on the inner workings of the system.</p>
+	<p>The remainder of this guide will focus on the manual installation</p>
+	<h2>Acquire the installation media</h2>
+	<p>The installation media is an ISO file, which can be flashed to a USB drive and booted from. This provides an environment to install Everest.</p>
+	<cautionhead><strong>CAUTION:</strong></cautionhead>
+	<div class="caution">
+		<p>Everest ISO files correspond to the C library and init system which will be bootstrapped onto the new system. Please take extra care and ensure you download the correct ISO.</p>
+	</div>
+	<p>Download the ISO image which corresponds to your desired libc/init. Additionally, download the corresponding <cil>.sha256</cil> file.</p>
+	<p>Once downloaded, the following command should be run to verify the integrity of the download:</p>
+	<p><code>(user)$ sha256sum -c everestlinux-ARCH-LIBC-INIT-X.X.X.iso.sha256</code></p>
+	<p>If the download is genuine, the output should read:</p>
+	<p><code>everestlinux-ARCH-LIBC-INIT-X.X.X.iso: OK</code></p>
+	<p>If any other output is returned, your download may be incomplete, or may have been compromised. In this case, the ISO should be redownloaded and rechecked.</p>
+	<warnhead><strong>WARNING:</strong></warnhead>
+	<div class="warning">
+		<p><cil>dd</cil> can be an incredibly dangerous command if used improperly. ALWAYS ensure the values of <cil>if=</cil> and <cil>of=</cil> are correct.</p>
+		<p>Unintended data loss WILL occur with improper use of <cil>dd</cil>.</p>
+	</div>
+	<p></p>
+	<bigcodehead><strong>COMMAND:</strong> Write ISO file to USB drive</bigcodehead>
+	<div class="bigcode">
+		<p>(root)# dd if=everestlinux-ARCH-LIBC-INIT-X.X.X.iso.sha256 of=/dev/sdX bs=4M oflag=sync</p>
+	</div>
+	<h2>Boot the installation environment</h2>
+	<p>The exact process of booting into a USB drive slightly differs from system to system. However, the general process will be the same.</p>
+	<p>Power off your computer and enter the boot menu. Select the USB drive.</p>
+	<p>If everything succeeded, you should be greeted with a root shell.</p>
+	<h2>Partition the disks</h2>
+	<p>In order to continue with the installation of Everest Linux, a properly-partitioned disk and properly-created system mountpoint must be created.</p>
+	<p>In most cases, <cil>/mnt</cil> should be used as the system mountpoint, and will be used in this guide.</p>
+	<bigcodehead></strong>COMMAND:</strong> Ensure <cil>/mnt</cil> exists</bigcodehead>
+	<div class="bigcode">
+		<p>(root)# mkdir -pv /mnt</p>
+	</div>
+	<p>A typical partition layout looks like this:</p>
+	<table>
+		<tr>
+			<th>Mount point</th>
+			<th>Notes</th>
+			<th>Type</th>
+			<th>Suggested size</th>
+		</tr><tr>
+			<td><cil>/mnt/boot</cil></td>
+			<td>Boot partition</td>
+			<td><cil>EFI System (ESP)</cil></td>
+			<td>256MB-1GB</td>
+		</tr><tr>
+			<td><cil>/mnt/home</cil></td>
+			<td>Optional home partition</td>
+			<td><cil>Linux Filesystem</cil></td>
+			<td>It depends on your use case</td>
+		</tr><tr>
+			<td><cil>/mnt</cil></td>
+			<td>Root partition</td>
+			<td><cil>Linux Filesystem</cil></td>
+			<td>Remainder of the device</td>
+		</tr>
+	</table>
+	<p></p>
+	<warnhead><strong>WARNING:</strong></warnhead>
+	<div class="warning">
+		<p>As of Glacier v4.0.0, a separate <cil>/glacier</cil> partition is <strong>NOT SUPPORTED</strong> and will cause an <strong>UNBOOTABLE SYSTEM</strong>. Therefore, do not attempt to place <cil>/glacier</cil> on a separate partition.</p>
+	</div>
+	<p></p>
+	<notehead><strong>NOTE:</strong></notehead>
+	<div class="note">
+		<p>Servers should have additional partitions for directories such as <cil>/tmp</cil> and <cil>/var</cil>. This can stop a sudden influx of logfiles or tempfiles from bringing down the whole system.</p>
+	</div>
+	<p></p>
+	<p>For the filesystem creation portion of the guide, <cil>/dev/sdXN</cil> will be used as a placeholder.</p>
+	<p>Full-disk encryption is strongly recommended for all systems running Everest Linux.</p>
+	<bigcodehead><strong>COMMAND:</strong> Encrypt the root partition and open the container</bigcodehead>
+	<div class="bigcode">
+		<p>(root)# cryptsetup luksFormat --type luks2 /dev/sdXN</p>
+		<p>(root)# cryptsetup open /dev/sdXN cryptroot</p>
+	</div>
+	<p></p>
+	<p>The LUKS container will be located at <cil>/dev/mapper/cryptroot</cil>.</p>
+	<notehead><strong>NOTE:</strong></notehead>
+	<div class="note">
+		<p>Filesystem choice depends heavily on use case. The ESP should <strong>always</strong> be formatted as FAT32. For servers or systems which will otherwise be handling large amounts of data, XFS is the recommended filesystem. Most other systems may want to use Ext4. Filesystems with more advanced features, such as Btrfs and ZFS, are out of this guide's scope but <strong>are supported</strong> by Everest.</p>
+	</div>
+	<p></p>
+	<bigcodehead><strong>COMMAND: </strong>Create filesystems on the drive</bigcodehead>
+	<div class="bigcode">
+		<p>(root)# mkfs.fat -F32 /dev/sdXN # esp</p>
+		<p>(root)# mkfs.ext4 /dev/mapper/cryptroot # root</p>
+		<p>(root)# mkfs.xfs /dev/mapper/cryptroot # root</p>
+	</div>
+	<p></p>
+	<bigcodehead><strong>COMMAND: </strong>Mount drives</bigcodehead>
+	<div class="bigcode">
+		<p>(root)# mount /dev/mapper/cryptroot /mnt</p>
+		<p>(root)# mkdir -pv /mnt/boot &amp;&amp; mount /dev/sdXN /mnt/boot</p>
+		<p>(root)# mkdir -pv /mnt/home &amp;&amp; mount /dev/sdXN /mnt/home</p>
+		<p>(root)# mkdir -pv /mnt/tmp &amp;&amp; mount /dev/sdXN /mnt/tmp</p>
+		<P>(root)# mkdir -pv /mnt/var &amp;&amp; mount /dev/sdXN /mnt/var</p>
+	</div>
+	<p></p>
+	<h2>Bootstrap the <cil>base::</cil> group onto the target</h2>
+	<p>The <cil>base::</cil> group defines the set of packages required to boot a minimal Everest Linux system. These include the coreutils, standard C library, init system, and the Glacier package manager.</p>
+	<p>Because the packages and templates are stored locally on the ISO, this step will work without an internet connection.</p>
+	<p>The <cil>base::</cil> group is not bootstrapped in full on a system, rather <cil>glacier-bootstrap</cil> will pick and choose packages from <cil>base::</cil>, based on the selected template file.</p>
+	<cautionhead></strong>CAUTION:</strong></cautionhead>
+	<div class="caution">
+		<p>Care should be taken when selecting a template to bootstrap, as the process of migrating a base system after installation is time consuming and is <strong>not officially supported</strong>.</p>
+	</div>
+	<p></p>
+	<p>Note that templates are stored under <cil>/srv/everest-install</cil>.</p>
+	<p>The following templates are currently available:</p>
+	<table>
+		<tr>
+			<th>Name</th>
+			<th>Location</th>
+			<th>Notes</th>
+		</tr><tr>
+			<td>Minimal</td>
+			<td><cil>minimal.template</cil></td>
+			<td>Busybox/musl with busybox bootscripts</td>
+		</tr><tr>
+			<td>OpenRC</td>
+			<td><cil>openrc.template</cil></td>
+			<td>Busybox/musl with OpenRC init system</td>
+		</tr><tr>
+			<td>runit</td>
+			<td><cil>runit.template</cil></td>
+			<td>Busybox/musl with runit init system</td>
+		</tr>
+	</table>
+	<p></p>
+	<bigcodehead><strong>COMMAND: </strong>Bootstrap the system</bigcodehead>
+	<div class="bigcode">
+		<p>(root)# glacier-bootstrap -d /srv/everest-install/pkgs /srv/eeverest-install/minimal.template /mnt</p>
+	</div>
+	<p></p>
+
+</div>
+<footer>
+<p>Copyright (C) 2021-2026 Everest Linux</p>
+<p>Linux (R) is a registered trademark of Linus Torvalds.</p>
+<p>Everest Linux is provided AS IS, WITHOUT WARRANTY.</p>
+</footer>
