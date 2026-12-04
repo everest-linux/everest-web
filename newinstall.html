@@ -16,7 +16,7 @@
 	<a href="packages.html">Packages</a>
 	<a href="download.html">Downloads</a>
 	<a href="docs/home.html">Documentation</a>
-	<a href="errata.html">Security</a>
+	<a href="security.html">Security</a>
 	<a href="https://git.everestlinux.org">Git ↗</a>
 </div>
 
@@ -34,7 +34,7 @@
 		<ul>
 			<li>The use of unnoficial installation guides is <strong>NOT SUPPORTED</strong>. If you are following an unofficial installation guide, be prepared to fix any issues you may encounter.</li>
 			<li>Simply copy and pasting commands from this guide <strong>won't cut it</strong> and you'll probably end up with a broken system. Ensure you have a basic working knowledge of the commands in this guide, and how to tailor them to your system.</li>
-			<li>If you are new to the Linux world, <strong>Everest is probably not for you.</strong> Installation and daily use of Everest both require intermediate knowledge of the command line, and there is very little hand holding overall.</li>
+			<li>If you are new to the Linux world, <strong>Everest is probably not for you.</strong> Although there is a guided installation, daily usage and maintenance of Everest require working knowledge of the command line.</li>
 			<li>Everest is <strong>experimental</strong>. If you encounter any issues, please report them.</li>
 		</ul>
 	</div>
@@ -84,8 +84,8 @@
 	<p>If any other output is returned, your download may be incomplete, or may have been compromised. In this case, the ISO should be redownloaded and rechecked.</p>
 	<warnhead><strong>WARNING:</strong></warnhead>
 	<div class="warning">
-		<p><cil>dd</cil> can be an incredibly dangerous command if used improperly. ALWAYS ensure the values of <cil>if=</cil> and <cil>of=</cil> are correct.</p>
-		<p>Unintended data loss WILL occur with improper use of <cil>dd</cil>.</p>
+		<p><cil>dd</cil> can be an incredibly dangerous command if used improperly. <strong>ALWAYS</strong> ensure the values of <cil>if=</cil> and <cil>of=</cil> are correct.</p>
+		<p>Unintended data loss <strong>WILL</strong> occur with improper use of <cil>dd</cil>.</p>
 	</div>
 	<p></p>
 	<bigcodehead><strong>COMMAND:</strong> Write ISO file to USB drive</bigcodehead>
@@ -199,11 +199,19 @@
 		</tr>
 	</table>
 	<p></p>
+	<p>It is also possible to restore backups of other Everest systems during installation. These backups can be created using <cil>syspkg -b OUTFILE</cil>.</p>
 	<bigcodehead><strong>COMMAND: </strong>Bootstrap the system</bigcodehead>
 	<div class="bigcode">
-		<p>(root)# glacier-bootstrap -d /srv/everest-install/pkgs /srv/eeverest-install/minimal.template /mnt</p>
+		<p>(root)# glacier-bootstrap -d /srv/everest-install/pkgs /srv/everest-install/TEMPL_NAME.template /mnt</p>
 	</div>
 	<p></p>
+	<h2>Chroot into the target</h2>
+	<p>Now that the <cil>base::</cil> group has been bootstrapped, we must configure the system.</p>
+	<notehead><strong>NOTE:</strong></notehead>
+	<div class="note">
+		<p>Everest Linux uses a filesystem hierarchy that is <strong>NOT</strong> FHS-compliant (since Glacier packages are stored under <cil>/glacier</cil>. Therefore, steps to configure certain aspects of the system will be different than other distributions featuring a manual installation (such as Arch).</p>
+		<p>Because of this, it is important to read this section <strong>in full</strong> rather than relying on previous experience.</p>
+	</div>
 
 </div>
 <footer>
